@@ -1,0 +1,37 @@
+[Unit]
+Description=Food Making Machine C Backend
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=food-machine
+Group=food-machine
+WorkingDirectory=/opt/food-machine
+EnvironmentFile=/etc/food-machine/backend.env
+ExecStart=/opt/food-machine/bin/food-machine-backend
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+StateDirectory=food-machine
+StateDirectoryMode=0750
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectKernelLogs=true
+ProtectClock=true
+ProtectHostname=true
+LockPersonality=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

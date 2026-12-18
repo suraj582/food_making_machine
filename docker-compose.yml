@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: food_machine
+      POSTGRES_USER: food_machine
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - food_machine_pg:/var/lib/postgresql/data
+      - ./database/migrations:/docker-entrypoint-initdb.d:ro
+      - ./database:/opt/food_machine_database:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U food_machine -d food_machine"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  mqtt:
+    image: eclipse-mosquitto:2
+    profiles: ["broker"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1883:1883"
+    volumes:
+      - ./deploy/mosquitto:/mosquitto/config:ro
+      - food_machine_mqtt:/mosquitto/data
+volumes:
+  food_machine_pg:
+  food_machine_mqtt:

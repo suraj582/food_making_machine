@@ -1,0 +1,11 @@
+# MQTT integration status
+
+No production MQTT contract is available yet. The topic examples in the source prompt are illustrative and are not installed as defaults.
+
+To enable passive broker connectivity, provision FM_MQTT_HOST, FM_MQTT_PORT, FM_MQTT_TLS=true, both FM_MQTT_USERNAME and FM_MQTT_PASSWORD, and FM_MQTT_SUBSCRIBE_TOPICS containing exact vendor-approved topic filters. Anonymous access is accepted only for a plaintext loopback development broker when FM_MQTT_ALLOW_PLAINTEXT_LOCAL=true. Non-TLS is rejected for other addresses. Use an approved CA certificate through FM_MQTT_CA_CERT where the broker uses a private CA.
+
+The subscriber records topic, Base64-encoded payload bytes, QoS and retained metadata in machine_message_inbox. Its Mosquitto callback only validates size, encodes and enqueues the payload; a separate worker performs PostgreSQL writes so database latency does not block broker message processing. The in-memory queue holds up to 64 messages; messages received while it is full are dropped and logged, so this inbox is diagnostic best-effort storage rather than a durable broker queue. Shutdown drains queued messages after the MQTT loop stops. The inbox preserves binary or invalid-UTF-8 payloads without assuming their encoding. It does not parse or validate vendor schemas, or derive status, progress, safety state or preparation completion from arbitrary payloads. Payloads larger than 64 KiB are dropped; empty payloads are retained. Retained messages are stored as observations only and are never replayed as commands. Schema-aware validation, freshness and sequence checks remain pending OD-01 through OD-03.
+
+The repeatable `c_backend/tests/mqtt_inbox_smoke.sh` check uses a temporary anonymous broker bound to loopback with a unique explicit test-topic subscription, then removes its test payload. This verifies only the local C client connection and passive database inbox path; production must use the manufacturer-approved broker security profile, credentials, topics and schemas.
+
+Before implementing command or telemetry parsing, obtain OD-01 through OD-03 from the SRS and define a versioned adapter, payload validation, freshness/sequence rules, command correlation and acknowledgement transitions, duplicate handling, timeouts, retention, topic ACLs, TLS profile, machine-side interlocks and test simulator.

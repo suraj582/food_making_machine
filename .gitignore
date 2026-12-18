@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+*.log
+*.pem
+*.key
+food_machine_app/.dart_tool/
+food_machine_app/build/
+food_machine_app/linux/flutter/ephemeral/
+c_backend/build/
+/dist/
